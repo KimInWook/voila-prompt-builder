@@ -42,11 +42,8 @@ npm run build      # 빌드 (dist/)
 npm run test:e2e   # Playwright 시험 (설치된 Chrome 사용)
 ```
 
-배포본을 시험하려면 `BASE_URL=https://prompt.narapass.me npm run test:e2e`.
-
 - `src/lib/buildPrompt.ts`: AI에게 보낼 글을 만드는 곳
 - `src/lib/sensitive.ts`: 민감정보 확인 규칙
-- `.claude/`: 이 저장소에서 Claude Code와 함께 일하는 규칙
 
 ## 라이선스
 

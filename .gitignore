@@ -23,9 +23,8 @@ dist-ssr
 *.sln
 *.sw?
 
-# Claude — CLAUDE.md · 에이전트만 공개 (handoff 2.3의 10번)
-.claude/plans/
-.claude/settings.local.json
+# Claude 작업 규칙 · 기록은 공개하지 않는다 (handoff 2.3의 10번, 2026-12-07 변경)
+.claude/
 
 # Playwright
 test-results/
