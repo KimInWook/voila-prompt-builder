@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vite'
 
@@ -12,4 +13,13 @@ const deployHeaders = Object.fromEntries(vercel.headers[0]!.headers.map((h) => [
 export default defineConfig({
   plugins: [vue()],
   preview: { headers: deployHeaders },
+  // /practice 주소는 링크 미리보기가 다른 practice.html을 보여 준다(화면은 같은 앱)
+  build: {
+    rollupOptions: {
+      input: {
+        main: fileURLToPath(new URL('./index.html', import.meta.url)),
+        practice: fileURLToPath(new URL('./practice.html', import.meta.url)),
+      },
+    },
+  },
 })

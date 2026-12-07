@@ -295,6 +295,25 @@ test('사이트 아이콘이 있다', async ({ page, request }) => {
   expect(res.status()).toBe(200)
 })
 
+// 카카오톡 등에 링크를 붙이면 제목 · 설명 · 그림 카드가 나온다. 연습 주소는 카드가 따로다
+for (const card of [
+  { path: '/', title: 'AI에게 보낼 글을 만들어 드려요 — Voilà Prompt Builder', image: '/og.png' },
+  { path: '/practice', title: 'AI, 처음이세요? 한 번 같이 연습해 봐요 — Voilà Prompt Builder', image: '/og-practice.png' },
+]) {
+  test(`링크 미리보기(Open Graph): ${card.path}`, async ({ request }) => {
+    const html = await (await request.get(card.path)).text()
+    const og = (key: string) => html.match(new RegExp(`property="og:${key}" content="([^"]*)"`))?.[1]
+    expect(og('title')).toBe(card.title)
+    expect(og('description')?.length).toBeGreaterThan(20)
+    expect(og('url')).toBe(`https://prompt.narapass.me${card.path}`)
+    // 미리보기 그림은 절대 주소여야 메신저가 가져간다
+    expect(og('image')).toBe(`https://prompt.narapass.me${card.image}`)
+    const img = await request.get(card.image)
+    expect(img.status()).toBe(200)
+    expect(img.headers()['content-type']).toBe('image/png')
+  })
+}
+
 test('머리글에 제품 이름과 한국어 설명이 보인다', async ({ page }) => {
   await expect(page.locator('.brand .name span')).toHaveText(['Voilà!', 'Prompt Builder'])
   await expect(page.locator('.brand .tagline')).toHaveText('AI에게 보낼 글을 만들어 드려요')

@@ -3,11 +3,11 @@
   "rewrites": [
     {
       "source": "/practice",
-      "destination": "/index.html"
+      "destination": "/practice.html"
     },
     {
       "source": "/practice/ai",
-      "destination": "/index.html"
+      "destination": "/practice.html"
     }
   ],
   "headers": [

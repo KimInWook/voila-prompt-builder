@@ -53,6 +53,7 @@ npm run test:e2e   # Playwright 시험 (설치된 Chrome 사용)
 - `src/lib/buildPrompt.ts`: AI에게 보낼 글을 만드는 곳
 - `src/lib/sensitive.ts`: 민감정보 확인 규칙
 - `src/lib/practice.ts`: 연습 한 판의 예시 · 연습용 AI 각본 · 도우미 안내 문장
+- `scripts/make-og.mjs`: 링크 미리보기 그림(`public/og.png` · `og-practice.png`)을 만든다. 문구는 `index.html` · `practice.html`의 Open Graph 줄과 함께 고친다
 
 ## 라이선스
 
