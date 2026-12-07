@@ -45,6 +45,7 @@ function restart() {
         v-else
         :prompt="prompt"
         :file-names="input.fileNames"
+        :real-file-names="input.realFileNames"
         @back="go(2)"
         @restart="restart"
       />

@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { nextTick, ref, watch } from 'vue'
 import type { PromptInput } from '../lib/buildPrompt'
+import { FIELD_LABEL, findSensitive, maskInput, type Field, type Finding } from '../lib/sensitive'
 
 const input = defineModel<PromptInput>({ required: true })
 const emit = defineEmits<{ next: [] }>()
@@ -43,13 +44,55 @@ function pick(key: ChoiceKey, value: string) {
 function onFiles(event: Event) {
   const files = (event.target as HTMLInputElement).files
   // 파일 이름만 읽는다. 내용은 읽지도 보내지도 않는다(handoff 2.4).
-  input.value.fileNames = files ? Array.from(files, (f) => f.name) : []
+  const names = files ? Array.from(files, (f) => f.name) : []
+  input.value.fileNames = names
+  input.value.realFileNames = [...names]
+}
+
+// 민감정보 확인 (handoff 2.8) — '만들기'를 누를 때 한 번 묻는다
+const findings = ref<Finding[]>([])
+const checkPanel = ref<HTMLElement | null>(null)
+// 확인 중에 글을 고치면 확인을 닫는다. 다시 '만들기'를 누르면 새로 검사한다
+watch(input, () => (findings.value = []), { deep: true })
+
+const FIELD_FOCUS: Record<Field, string> = {
+  task: '#task',
+  audience: '#audience',
+  reference: '#reference',
+  mustInclude: '#must',
+  fileNames: '.file-button',
+}
+
+function maskAndContinue() {
+  input.value = maskInput(input.value)
+  findings.value = []
+  emit('next')
+}
+
+async function editMyself() {
+  const first = findings.value[0]
+  findings.value = []
+  if (!first) return
+  if (first.field !== 'task') showMore.value = true
+  await nextTick()
+  document.querySelector<HTMLElement>(FIELD_FOCUS[first.field])?.focus()
+}
+
+function keepAsIs() {
+  findings.value = []
+  emit('next')
 }
 
 function submit() {
   if (!input.value.task.trim()) {
     missing.value = true
     taskBox.value?.focus()
+    return
+  }
+  const found = findSensitive(input.value)
+  if (found.length) {
+    findings.value = found
+    nextTick(() => checkPanel.value?.focus())
     return
   }
   emit('next')
@@ -164,7 +207,40 @@ function submit() {
       </div>
     </details>
 
-    <div class="actions">
+    <div
+      v-if="findings.length"
+      ref="checkPanel"
+      class="check"
+      role="alertdialog"
+      aria-labelledby="check-title"
+      aria-describedby="check-desc"
+      tabindex="-1"
+    >
+      <h2 id="check-title">잠깐만요, 개인정보로 보이는 게 있어요</h2>
+      <p id="check-desc">AI 회사로 가기 전에 한 번 봐 주세요.</p>
+      <ul class="found">
+        <li v-for="(f, i) in findings.slice(0, 6)" :key="i">
+          <strong>{{ f.kind }}</strong> <span class="value">{{ f.text }}</span>
+          <span class="where">{{ FIELD_LABEL[f.field] }} 칸</span>
+        </li>
+      </ul>
+      <p v-if="findings.length > 6" class="small">그 밖에 {{ findings.length - 6 }}개 더 있어요.</p>
+      <p v-if="findings.some((f) => f.field === 'fileNames')" class="small">
+        파일 이름은 AI에 올릴 때 그대로 보여요. 바꾸기를 누르면 글에서는 '(파일 1)'처럼 바뀌지만, 실제 파일은 이름을 바꿔서
+        올려 주세요.
+      </p>
+      <p class="example">
+        바꾸면 <span class="value">{{ findings[0]!.text }}</span> → <strong>({{ findings[0]!.kind }})</strong>처럼
+        빈칸이 돼요.
+      </p>
+      <div class="check-actions">
+        <button type="button" class="primary" @click="maskAndContinue">모두 바꾸고 계속하기</button>
+        <button type="button" class="secondary" @click="editMyself">직접 고치기</button>
+        <button type="button" class="secondary plain" @click="keepAsIs">괜찮아요, 그대로 갈게요</button>
+      </div>
+    </div>
+
+    <div v-else class="actions">
       <button type="button" class="primary" @click="submit">AI에게 보낼 글 만들기</button>
     </div>
   </section>
@@ -267,5 +343,63 @@ summary {
 }
 .actions {
   margin-top: 40px;
+}
+.check {
+  margin-top: 40px;
+  padding: 24px;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--accent-soft);
+}
+.check:focus {
+  outline: none;
+}
+.check h2 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.35;
+}
+.check > p {
+  margin: 8px 0 0;
+}
+.found {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.found li {
+  padding: 12px 16px;
+  background: var(--paper);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+.found .value {
+  margin-left: 6px;
+}
+.found .where {
+  display: block;
+  font-size: 16px;
+  color: var(--gray);
+}
+.check .small {
+  margin-top: 12px;
+}
+.check .example {
+  margin: 16px 0 0;
+  overflow-wrap: anywhere;
+}
+.check-actions {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.plain {
+  border-color: transparent;
+  background: transparent;
+  text-decoration: underline;
 }
 </style>

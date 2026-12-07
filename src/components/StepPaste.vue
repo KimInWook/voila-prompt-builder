@@ -2,7 +2,7 @@
 import { ref } from 'vue'
 import { copyText } from '../lib/clipboard'
 
-const props = defineProps<{ prompt: string; fileNames: string[] }>()
+const props = defineProps<{ prompt: string; fileNames: string[]; realFileNames: string[] }>()
 const emit = defineEmits<{ back: []; restart: [] }>()
 
 // 주소에 글을 담지 않는다(handoff 2.5). 새 창만 열고, 글은 클립보드로 넘긴다.
@@ -61,9 +61,12 @@ async function copyOnly() {
         <strong>붙여 넣기</strong>를 하세요.
         <span class="how">컴퓨터: Ctrl 키를 누른 채 V (맥은 ⌘ 누른 채 V) · 휴대폰: 칸을 길게 누르고 '붙여넣기'</span>
       </li>
-      <li v-if="fileNames.length">
-        <strong>파일을 올리세요</strong>: {{ fileNames.join(', ') }}
+      <li v-if="realFileNames.length">
+        <strong>파일을 올리세요</strong>: {{ realFileNames.join(', ') }}
         <span class="how">글 쓰는 칸 옆의 클립(📎)이나 + 단추를 누르면 올릴 수 있어요.</span>
+        <span v-if="fileNames.some((n, i) => n !== realFileNames[i])" class="how">
+          파일 이름에 개인정보가 있어요. 이름을 바꾼 뒤에 올려 주세요.
+        </span>
       </li>
       <li><strong>보내기</strong>를 누르세요. AI가 먼저 물어보면 번호로 답하면 돼요.</li>
     </ol>
