@@ -22,8 +22,7 @@ test.beforeEach(async ({ page, context }) => {
   consoleErrors.set(page, errors)
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('console', (m) => {
-    // 사이트 아이콘(favicon)이 아직 없어 나는 404는 뺀다
-    if (m.type() === 'error' && !m.text().includes('404')) errors.push(m.text())
+    if (m.type() === 'error') errors.push(m.text())
   })
   await page.goto('/')
 })
@@ -286,6 +285,12 @@ for (const width of [320, 390]) {
     expect(await smallTargets(), '3단계 작은 단추').toEqual([])
   })
 }
+
+test('사이트 아이콘이 있다', async ({ page, request }) => {
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/favicon.svg')
+  const res = await request.get('/favicon.svg')
+  expect(res.status()).toBe(200)
+})
 
 test('머리글에 제품 이름과 한국어 설명이 보인다', async ({ page }) => {
   await expect(page.locator('.brand .name span')).toHaveText(['Voilà!', 'Prompt Builder'])

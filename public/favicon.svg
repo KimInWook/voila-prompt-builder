@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- 로고의 노란 말풍선(Voilà!)을 줄인 것. 기울기와 꼬리 방향은 머리글과 같다 -->
+  <g transform="rotate(-8 32 30)">
+    <path d="M10 8h44a8 8 0 0 1 8 8v22a8 8 0 0 1-8 8H26l-10 10 2-10h-8a8 8 0 0 1-8-8V16a8 8 0 0 1 8-8z"
+      fill="#ffd12e" stroke="#000" stroke-width="4" stroke-linejoin="round"/>
+    <text x="32" y="38" text-anchor="middle" font-family="Pretendard, -apple-system, system-ui, sans-serif"
+      font-size="26" font-weight="800" fill="#000">V!</text>
+  </g>
+</svg>
