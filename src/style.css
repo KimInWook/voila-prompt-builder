@@ -5,6 +5,8 @@
   --ink: #000000;
   --gray: #595959;
   --line: #cfcfcf;
+  /* 입력 칸 · 단추 테두리. 저시력인 분도 칸이 보이게 흰 바탕과 3:1 이상(.claude/plans/accessibility.md 1장 6) */
+  --control-line: #767676;
   --accent: #ffd12e;
   --accent-hover: #ffc400;
   --accent-soft: #fff1b8;
@@ -66,7 +68,7 @@ textarea,
 input[type='text'] {
   width: 100%;
   padding: 16px 18px;
-  border: 2px solid var(--line);
+  border: 2px solid var(--control-line);
   border-radius: 12px;
   background: var(--paper);
   line-height: 1.5;
@@ -104,7 +106,7 @@ textarea[aria-invalid='true'] {
 .secondary {
   min-height: 56px;
   padding: 12px 20px;
-  border: 2px solid var(--line);
+  border: 2px solid var(--control-line);
   border-radius: 14px;
   background: var(--paper);
   font-size: 19px;
@@ -142,7 +144,9 @@ textarea[aria-invalid='true'] {
 }
 
 /* 연습 한 판: 할 곳 하이라이트 + 나머지 살짝 흐림(.claude/plans/tutorial-practice.md 1장 10).
-   흐림은 비추는 곳으로 가는 길에 있지 않은 요소에만 건다. 누르는 것은 막지 않는다 */
+   흐림은 비추는 곳으로 가는 길에 있지 않은 요소에만 건다. 누르는 것은 막지 않는다.
+   흐린 곳도 저시력인 분이 읽을 수 있게 글자 대비 4.5:1을 지킨다(.claude/plans/accessibility.md 1장 6):
+   55%로 흐리고, 그 안의 회색 글자는 검정으로 바꿔 흐린 뒤 #737373(4.7:1)이 되게 한다 */
 .tut-ring {
   position: relative;
   z-index: 1;
@@ -162,8 +166,12 @@ textarea[aria-invalid='true'] {
 }
 
 .tut-active *:has(.tut-ring) > *:not(.tut-ring):not(:has(.tut-ring)):not(.helper):not(.tut-keep) {
-  opacity: 0.4;
+  opacity: 0.55;
+  color: var(--ink);
   transition: opacity 0.3s;
+}
+.tut-active *:has(.tut-ring) > *:not(.tut-ring):not(:has(.tut-ring)):not(.helper):not(.tut-keep) * {
+  color: var(--ink);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { copyText } from '../lib/clipboard'
 import { useGuide } from '../lib/guide'
+import { announce } from '../lib/announce'
 import HelperSpot from './HelperSpot.vue'
 
 const props = defineProps<{ prompt: string }>()
@@ -10,8 +11,13 @@ const { ring } = useGuide()
 
 const copied = ref<'' | 'ok' | 'fail'>('')
 
+const COPIED = '복사했어요. 쓰시는 AI 입력창에 붙여 넣으세요.'
+const COPY_FAILED = '복사가 안 됐어요. 위 글을 길게 눌러 전부 고른 뒤 복사해 주세요.'
+
 async function copyOnly() {
   copied.value = (await copyText(props.prompt)) ? 'ok' : 'fail'
+  // 화면 낭독기에는 공용 알림 칸으로 알린다(src/lib/announce.ts)
+  announce(copied.value === 'ok' ? COPIED : COPY_FAILED, copied.value === 'fail')
 }
 </script>
 
@@ -34,10 +40,8 @@ async function copyOnly() {
         <button type="button" class="secondary" @click="emit('back')">고치러 돌아가기</button>
         <button type="button" class="secondary" @click="copyOnly">복사만 하기</button>
       </div>
-      <p v-if="copied === 'ok'" class="status" role="status">복사했어요. 쓰시는 AI 입력창에 붙여 넣으세요.</p>
-      <p v-if="copied === 'fail'" class="status error" role="alert">
-        복사가 안 됐어요. 위 글을 길게 눌러 전부 고른 뒤 복사해 주세요.
-      </p>
+      <p v-if="copied === 'ok'" class="status">{{ COPIED }}</p>
+      <p v-if="copied === 'fail'" class="status error">{{ COPY_FAILED }}</p>
     </div>
   </section>
 </template>

@@ -93,7 +93,7 @@ test.describe('움직임 줄이기', () => {
 
     // 연습용 AI 창
     await expect(ai.getByText('연습용이에요. 진짜 AI가 아니에요.')).toBeVisible()
-    await expect(bubble(ai)).toContainText('그 칸을 한 번 눌러 주세요')
+    await expect(bubble(ai)).toContainText('「글 쓰는 칸」을 한 번 눌러 주세요')
     await ai.locator('#composer').click()
     await expect(bubble(ai)).toContainText('붙여 넣기를 해요')
     await ai.keyboard.press('ControlOrMeta+V')
@@ -211,7 +211,8 @@ test.describe('도우미 말하기', () => {
     await page.goto('/practice')
     const full = '안녕하세요! 처음부터 끝까지 한 번 같이 해 봐요. 먼저 해 보고 싶은 일을 하나 눌러 주세요.'
     const visibleText = page.locator('.bubble .text')
-    await expect(page.locator('.bubble [aria-live="polite"]')).toHaveText(full)
+    await expect(page.locator('.bubble .sr-only')).toHaveText(full)
+    await expect(page.getByTestId('announce-polite')).toHaveText(full)
     await expect(page.locator('.character.talking')).toHaveCount(1)
     expect((await visibleText.innerText()).length).toBeLessThan(full.length)
     await bubble(page).click()

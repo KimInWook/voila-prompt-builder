@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, watchEffect } from 'vue'
+import Announcer from './components/Announcer.vue'
 import StepBar from './components/StepBar.vue'
 import StepWrite from './components/StepWrite.vue'
 import StepReview from './components/StepReview.vue'
@@ -26,14 +27,31 @@ const SCREENS = ['pick', 'write', 'review', 'paste', 'done'] as const
 const guide = createGuide(() => (practice.value ? GUIDE_STEPS[SCREENS[step.value]!] : []))
 provide(GUIDE, guide)
 
+function focusHeading() {
+  const h1 = heading.value?.querySelector<HTMLElement>('h1')
+  h1?.setAttribute('tabindex', '-1')
+  h1?.focus()
+}
+
 async function go(next: number) {
   step.value = next
   await nextTick()
   window.scrollTo({ top: 0 })
   // 화면이 바뀐 것을 화면 낭독기에도 알린다
-  heading.value?.querySelector('h1')?.setAttribute('tabindex', '-1')
-  heading.value?.querySelector<HTMLElement>('h1')?.focus()
+  focusHeading()
 }
+
+// 본문 바로가기(KWCAG 반복 영역 건너뛰기). 주소에 #을 붙이면 popstate가 일어나 입력이 지워지므로 초점만 옮긴다
+function skipToMain(e: Event) {
+  e.preventDefault()
+  focusHeading()
+}
+
+// 탭 제목이 지금 단계를 알려 준다(KWCAG 제목 제공). 낭독기는 탭을 옮길 때 이 제목을 읽는다
+const TITLES = ['연습할 일 고르기', '1/3 적기', '2/3 확인하기', '3/3 AI에 붙여 넣기', '연습 마침']
+watchEffect(() => {
+  document.title = `${practice.value ? '연습 중 · ' : ''}${TITLES[step.value]} — Voilà Prompt Builder`
+})
 
 function restart() {
   input.value = emptyInput()
@@ -85,6 +103,8 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
+  <a class="skip" href="#main" @click="skipToMain">본문 바로가기</a>
+  <Announcer />
   <div class="page">
     <div v-if="practice" class="practice-bar">
       <p><strong>연습 중이에요.</strong> 진짜 AI로는 가지 않아요.</p>
@@ -98,7 +118,7 @@ onBeforeUnmount(() => {
       <StepBar v-if="step >= 1 && step <= 3" :current="step" />
     </header>
 
-    <main ref="heading" :class="{ 'tut-active': practice }">
+    <main id="main" ref="heading" :class="{ 'tut-active': practice }">
       <PracticePick v-if="step === 0" @pick="pickExample" />
       <StepWrite v-else-if="step === 1" v-model="input" @next="go(2)" @practice="startPractice" />
       <StepReview v-else-if="step === 2" :prompt="prompt" @next="go(3)" @back="go(1)" />
@@ -118,6 +138,23 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+/* 평소엔 숨어 있다가 Tab으로 오면 왼쪽 위에 나타난다 */
+.skip {
+  position: absolute;
+  left: 12px;
+  top: -100px;
+  z-index: 10;
+  padding: 12px 18px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--ink);
+  font-weight: 800;
+  text-decoration: none;
+}
+.skip:focus {
+  top: 12px;
+}
 .page {
   max-width: 680px;
   margin: 0 auto;

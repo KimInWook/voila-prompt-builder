@@ -5,6 +5,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import HelperCharacter from './HelperCharacter.vue'
 import { canSpeak, soundOn, speak, speaking, stopSpeaking } from '../lib/speech'
+import { announce } from '../lib/announce'
 
 const props = defineProps<{ text: string; confirm?: string; cheer?: boolean }>()
 const emit = defineEmits<{ confirm: [] }>()
@@ -32,6 +33,8 @@ function showAll() {
 
 function start() {
   stop()
+  // 화면 낭독기에는 다 된 문장을 한 번에(공용 알림 칸으로. 말풍선 안에 알림 칸을 두면 새로 생길 때 읽히지 않을 수 있다)
+  announce(props.text)
   if (soundOn.value) speak(props.text)
   if (reducedMotion()) return showAll()
   shown.value = 0
@@ -58,7 +61,8 @@ function toggleSound() {
   <div class="helper">
     <HelperCharacter :talking="talking" :cheer="cheer" />
     <div class="bubble" :class="{ streaming: !done }" data-testid="helper-bubble" @click="showAll">
-      <p class="sr-only" aria-live="polite">{{ text }}</p>
+      <!-- 읽기 모드로 다시 읽을 때를 위한 다 된 문장. 흘러나오는 글자는 낭독기에서 숨긴다 -->
+      <p class="sr-only">{{ text }}</p>
       <p class="text" aria-hidden="true">{{ chars.slice(0, shown).join('') }}</p>
       <div v-if="done" class="helper-actions">
         <button v-if="confirm" type="button" class="primary small-primary" @click.stop="emit('confirm')">

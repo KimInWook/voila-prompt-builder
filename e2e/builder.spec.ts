@@ -242,7 +242,9 @@ test('복사가 안 되는 환경에서는 오류를 안내한다', async ({ pag
 })
 
 test('키보드만으로 2단계까지 갈 수 있고, 초점 테두리가 보인다', async ({ page }) => {
-  // 첫 Tab은 '먼저 연습해 보기', 다음이 입력창
+  // 첫 Tab은 '본문 바로가기', 다음이 '먼저 연습해 보기', 그다음이 입력창
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('link', { name: '본문 바로가기' })).toBeFocused()
   await page.keyboard.press('Tab')
   await expect(page.getByRole('button', { name: '처음이세요? 먼저 연습해 보기' })).toBeFocused()
   await page.keyboard.press('Tab')

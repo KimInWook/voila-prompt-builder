@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { copyText } from '../lib/clipboard'
 import { useGuide } from '../lib/guide'
+import { announce } from '../lib/announce'
 import HelperSpot from './HelperSpot.vue'
 
 const props = defineProps<{
@@ -33,14 +34,21 @@ function openWith(name: string) {
   opened.value = name
   copyFailed.value = false
   if (guide?.is('open')) guide.next()
-  copyText(props.prompt).then((ok) => {
-    copyFailed.value = !ok
-  })
+  copyText(props.prompt).then(report)
 }
 
 async function copyOnly() {
   opened.value = '다른 AI'
-  copyFailed.value = !(await copyText(props.prompt))
+  report(await copyText(props.prompt))
+}
+
+const COPY_FAILED = '복사가 안 됐어요. 앞 단계로 돌아가 글을 길게 눌러 직접 복사해 주세요.'
+const copiedText = () => `복사했어요. ${opened.value === '다른 AI' ? '쓰시는 AI' : opened.value} 창에서 아래 순서대로 해 주세요.`
+
+// 화면 낭독기에는 공용 알림 칸으로 알린다(src/lib/announce.ts)
+function report(ok: boolean) {
+  copyFailed.value = !ok
+  announce(ok ? copiedText() : COPY_FAILED, !ok)
 }
 </script>
 
@@ -58,25 +66,23 @@ async function copyOnly() {
           target="_blank"
           rel="noopener noreferrer"
           @click="openWith(s.name)"
-        >{{ s.name }} 열기</a>
+        >{{ s.name }} 열기<span class="sr-only"> (새 창)</span></a>
       </li>
     </ul>
     <button v-if="!practiceExample" type="button" class="secondary other" @click="copyOnly">
       다른 AI를 써요 (복사만 하기)
     </button>
 
-    <p v-if="copyFailed" class="status error" role="alert">
-      복사가 안 됐어요. 앞 단계로 돌아가 글을 길게 눌러 직접 복사해 주세요.
-    </p>
-    <p v-else-if="opened" class="status" role="status">
-      복사했어요. {{ opened === '다른 AI' ? '쓰시는 AI' : opened }} 창에서 아래 순서대로 해 주세요.
-    </p>
+    <p v-if="copyFailed" class="status error">{{ COPY_FAILED }}</p>
+    <p v-else-if="opened" class="status">{{ copiedText() }}</p>
 
     <ol class="guide" :class="{ active: opened && !copyFailed }">
       <li>AI 화면 아래쪽의 <strong>글 쓰는 칸</strong>을 한 번 누르세요.</li>
       <li>
         <strong>붙여 넣기</strong>를 하세요.
         <span class="how">컴퓨터: Ctrl 키를 누른 채 V (맥은 ⌘ 누른 채 V) · 휴대폰: 칸을 길게 누르고 '붙여넣기'</span>
+        <!-- 화면 낭독기 사용자용 안내. 보는 분 화면은 늘리지 않는다(.claude/plans/accessibility.md 1장 7) -->
+        <span class="sr-only">화면 낭독기를 쓰시면, AI 창에서 글 쓰는 칸으로 이동해 편집 상태에서 붙여 넣기를 하세요.</span>
       </li>
       <li v-if="realFileNames.length">
         <strong>파일을 올리세요</strong>: {{ realFileNames.join(', ') }}

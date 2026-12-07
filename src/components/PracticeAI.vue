@@ -3,6 +3,7 @@
 // 특정 회사 화면을 흉내 내지 않는 평범한 대화창이다.
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import HelperGuide from './HelperGuide.vue'
+import Announcer from './Announcer.vue'
 import { createGuide } from '../lib/guide'
 import {
   findExample,
@@ -173,6 +174,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
+  <Announcer />
   <div class="page">
     <header class="top">
       <h1>연습용 AI</h1>
@@ -209,7 +211,7 @@ onBeforeUnmount(() => {
             <button v-if="showRescue" type="button" class="secondary" @click.stop="rescue">대신 넣어 주기</button>
           </HelperGuide>
           <div class="composer">
-            <label class="sr-only" for="composer">AI에게 보낼 글</label>
+            <label class="sr-only" for="composer">글 쓰는 칸</label>
             <textarea
               id="composer"
               ref="composer"

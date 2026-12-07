@@ -154,15 +154,15 @@ export const GUIDE_STEPS: Record<'pick' | 'write' | 'review' | 'paste' | 'done' 
     {
       spot: 'task',
       cheer: true,
-      text: '고르신 일이 이 칸에 적혀 있어요. 진짜로 할 때는 여기에 하고 싶은 일을 편하게 적으면 돼요. 맞춤법은 신경 쓰지 않아도 돼요.',
+      text: '고르신 일이 「하고 싶은 일」 칸에 적혀 있어요. 진짜로 할 때는 이 칸에 하고 싶은 일을 편하게 적으면 돼요. 맞춤법은 신경 쓰지 않아도 돼요.',
       confirm: '알겠어요',
     },
     {
       spot: 'more',
-      text: '더 자세히 적고 싶으면 여기를 누르면 돼요. 안 적어도 괜찮아서, 지금은 그냥 넘어갈게요.',
+      text: '더 자세히 적고 싶으면 「더 자세히 적기」를 누르면 돼요. 안 적어도 괜찮아서, 지금은 그냥 넘어갈게요.',
       confirm: '알겠어요',
     },
-    { spot: 'make', text: '이제 이 노란 단추를 눌러 보세요. AI에게 보낼 글을 만들어 드려요.' },
+    { spot: 'make', text: '이제 노란 「AI에게 보낼 글 만들기」 단추를 눌러 보세요.' },
   ],
   review: [
     {
@@ -171,17 +171,17 @@ export const GUIDE_STEPS: Record<'pick' | 'write' | 'review' | 'paste' | 'done' 
       text: '잘하셨어요! 이게 AI에게 보낼 글이에요. 다 읽지 않아도 돼요. AI가 바로 답하지 말고 먼저 물어보라는 부탁이 들어 있어요.',
       confirm: '알겠어요',
     },
-    { spot: 'review-next', text: '이 단추를 눌러 다음으로 가요.' },
+    { spot: 'review-next', text: '「이 글을 AI에 붙여 넣으러 가기」 단추를 눌러 다음으로 가요.' },
   ],
   paste: [
     {
       spot: 'open',
       cheer: true,
-      text: '마지막 단계예요. 진짜로 할 때는 여기에 ChatGPT 같은 AI 단추가 있어요. 지금은 연습용 AI를 눌러 보세요. 글이 복사되고 새 탭이 열려요.',
+      text: '마지막 단계예요. 진짜로 할 때는 이 자리에 ChatGPT 같은 AI 단추가 있어요. 지금은 「연습용 AI 열기」를 눌러 보세요. 글이 복사되고 새 탭이 열려요.',
     },
     {
       spot: 'back',
-      text: '새 탭에서 연습을 다 하셨나요? 다 하셨으면 아래 단추를 눌러 주세요.',
+      text: '새 탭에서 연습을 다 하셨나요? 다 하셨으면 「연습용 AI에서 다 했어요」 단추를 눌러 주세요.',
     },
   ],
   done: [
@@ -194,14 +194,14 @@ export const GUIDE_STEPS: Record<'pick' | 'write' | 'review' | 'paste' | 'done' 
   ai: [
     {
       spot: 'composer',
-      text: '여기는 연습용 AI 창이에요. 진짜 AI 창도 이렇게 아래에 글 쓰는 칸이 있어요. 먼저 그 칸을 한 번 눌러 주세요.',
+      text: '여기는 연습용 AI 창이에요. 진짜 AI 창도 이렇게 아래쪽에 글 쓰는 칸이 있어요. 먼저 「글 쓰는 칸」을 한 번 눌러 주세요.',
     },
     {
       spot: 'composer',
       cheer: true,
       text: "잘하셨어요! 이제 붙여 넣기를 해요. 컴퓨터는 Ctrl 키를 누른 채 V를 누르세요(맥은 ⌘ 키를 누른 채 V). 휴대폰은 칸을 길게 누르고 '붙여넣기'를 누르세요.",
     },
-    { spot: 'send', cheer: true, text: '글이 들어갔어요! 이제 보내기를 눌러요.' },
+    { spot: 'send', cheer: true, text: '글이 들어갔어요! 이제 「보내기」 단추를 눌러요.' },
     {
       spot: 'composer',
       text: 'AI가 먼저 물어봤어요. 보기 중에서 고른 번호를 칸에 쓰고 보내기를 누르세요. 예를 들어 1을 쓰고 보내기를 누르면 돼요.',
@@ -219,7 +219,7 @@ export const GUIDE_STEPS: Record<'pick' | 'write' | 'review' | 'paste' | 'done' 
     },
     {
       spot: 'close',
-      text: '연습 끝이에요! 이 탭을 닫으면 원래 화면으로 돌아가요. 아래 단추를 눌러 닫아 보세요. 휴대폰은 화면 아래쪽의 탭 단추를 눌러 이 탭을 닫아도 돼요.',
+      text: '연습 끝이에요! 이 탭을 닫으면 원래 화면으로 돌아가요. 「이 탭 닫고 돌아가기」 단추를 눌러 닫아 보세요. 휴대폰은 화면 아래쪽의 탭 단추를 눌러 이 탭을 닫아도 돼요.',
     },
   ],
 }

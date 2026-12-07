@@ -295,7 +295,7 @@ function submit() {
   width: 100%;
   text-align: left;
   padding: 14px 18px;
-  border: 2px solid var(--line);
+  border: 2px solid var(--control-line);
   border-radius: 12px;
   background: var(--paper);
   font-size: 19px;
@@ -344,7 +344,7 @@ summary {
 }
 .option {
   padding: 12px 20px;
-  border: 2px solid var(--line);
+  border: 2px solid var(--control-line);
   border-radius: 999px;
   background: var(--paper);
   font-size: 19px;
