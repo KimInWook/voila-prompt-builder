@@ -151,7 +151,7 @@ test.describe('2단계 확인하기', () => {
     await page.fill('#task', '메일 쓰기')
     await make(page).click()
     await page.getByRole('button', { name: '복사만 하기' }).click()
-    await expect(page.getByText('복사했어요. 쓰시는 AI 입력창에')).toBeVisible()
+    await expect(page.locator('#main').getByText('복사했어요. 쓰시는 AI 입력창에')).toBeVisible()
     expect(await clipboard(page)).toBe(await prompt(page).innerText())
   })
 
@@ -198,7 +198,7 @@ test.describe('3단계 AI에 붙여 넣기', () => {
       expect(popup.url()).toBe(ai.url)
       await popup.close()
 
-      await expect(page.getByText(`복사했어요. ${ai.name} 창에서`)).toBeVisible()
+      await expect(page.locator('#main').getByText(`복사했어요. ${ai.name} 창에서`)).toBeVisible()
       expect(await clipboard(page)).toBe(text)
     })
   }
@@ -233,12 +233,12 @@ test('복사가 안 되는 환경에서는 오류를 안내한다', async ({ pag
   await page.fill('#task', '메일 쓰기')
   await make(page).click()
   await page.getByRole('button', { name: '복사만 하기' }).click()
-  await expect(page.getByText('복사가 안 됐어요')).toBeVisible()
+  await expect(page.locator('#main').getByText('복사가 안 됐어요')).toBeVisible()
 
   await toPaste(page).click()
   await page.getByRole('button', { name: /다른 AI를 써요/ }).click()
-  await expect(page.getByText('복사가 안 됐어요')).toBeVisible()
-  await expect(page.getByText('복사했어요.')).toHaveCount(0)
+  await expect(page.locator('#main').getByText('복사가 안 됐어요')).toBeVisible()
+  await expect(page.locator('#main').getByText('복사했어요.')).toHaveCount(0)
 })
 
 test('키보드만으로 2단계까지 갈 수 있고, 초점 테두리가 보인다', async ({ page }) => {

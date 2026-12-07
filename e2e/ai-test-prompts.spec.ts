@@ -49,7 +49,7 @@ for (const c of aiTestCases) {
     expect(await page.locator('pre.prompt').innerText()).toBe(expected)
 
     await page.getByRole('button', { name: '복사만 하기' }).click()
-    await expect(page.getByText('복사했어요. 쓰시는 AI 입력창에')).toBeVisible()
+    await expect(page.locator('#main').getByText('복사했어요. 쓰시는 AI 입력창에')).toBeVisible()
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(expected)
   })
 }
