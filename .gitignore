@@ -26,3 +26,7 @@ dist-ssr
 # Claude — CLAUDE.md · 에이전트만 공개 (handoff 2.3의 10번)
 .claude/plans/
 .claude/settings.local.json
+
+# Playwright
+test-results/
+playwright-report/
