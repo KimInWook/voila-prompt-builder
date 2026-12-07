@@ -1,16 +1,29 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { copyText } from '../lib/clipboard'
+import { useGuide } from '../lib/guide'
+import HelperSpot from './HelperSpot.vue'
 
-const props = defineProps<{ prompt: string; fileNames: string[]; realFileNames: string[] }>()
-const emit = defineEmits<{ back: []; restart: [] }>()
+const props = defineProps<{
+  prompt: string
+  fileNames: string[]
+  realFileNames: string[]
+  /** 연습 한 판 중이면 고른 예시. 세 AI 대신 연습용 AI 하나만 보인다(plan 2장) */
+  practiceExample?: string
+}>()
+const emit = defineEmits<{ back: []; restart: []; finish: [] }>()
+const { guide, ring } = useGuide()
 
 // 주소에 글을 담지 않는다(handoff 2.5). 새 창만 열고, 글은 클립보드로 넘긴다.
-const services = [
+const realServices = [
   { name: 'ChatGPT', url: 'https://chatgpt.com/' },
   { name: 'Claude', url: 'https://claude.ai/new' },
   { name: 'Gemini', url: 'https://gemini.google.com/app' },
 ]
+// 연습용 AI 창에는 어떤 예시인지만 주소로 넘긴다. 글은 주소에 담지 않는다(handoff 2.5)
+const services = props.practiceExample
+  ? [{ name: '연습용 AI', url: `/practice/ai?ex=${encodeURIComponent(props.practiceExample)}` }]
+  : realServices
 
 const opened = ref('')
 const copyFailed = ref(false)
@@ -19,6 +32,7 @@ function openWith(name: string) {
   // 링크가 새 창을 여는 동안 복사한다. 누른 순간 안에서 시작해야 브라우저가 막지 않는다.
   opened.value = name
   copyFailed.value = false
+  if (guide?.is('open')) guide.next()
   copyText(props.prompt).then((ok) => {
     copyFailed.value = !ok
   })
@@ -35,7 +49,8 @@ async function copyOnly() {
     <h1>쓰시는 AI를 눌러 주세요</h1>
     <p class="lead">누르면 글이 복사되고, 그 AI가 새 창으로 열려요.</p>
 
-    <ul class="services">
+    <HelperSpot name="open" />
+    <ul class="services" :class="{ 'tut-ring': ring('open') }">
       <li v-for="s in services" :key="s.name">
         <a
           class="service"
@@ -46,7 +61,9 @@ async function copyOnly() {
         >{{ s.name }} 열기</a>
       </li>
     </ul>
-    <button type="button" class="secondary other" @click="copyOnly">다른 AI를 써요 (복사만 하기)</button>
+    <button v-if="!practiceExample" type="button" class="secondary other" @click="copyOnly">
+      다른 AI를 써요 (복사만 하기)
+    </button>
 
     <p v-if="copyFailed" class="status error" role="alert">
       복사가 안 됐어요. 앞 단계로 돌아가 글을 길게 눌러 직접 복사해 주세요.
@@ -71,7 +88,13 @@ async function copyOnly() {
       <li><strong>보내기</strong>를 누르세요. AI가 먼저 물어보면 번호로 답하면 돼요.</li>
     </ol>
 
-    <p class="small note">처음 쓰는 AI라면 그 회사의 가입이나 로그인이 먼저 나올 수 있어요.</p>
+    <template v-if="practiceExample">
+      <HelperSpot name="back" />
+      <button type="button" class="primary finish" :class="{ 'tut-ring': ring('back') }" @click="emit('finish')">
+        연습용 AI에서 다 했어요
+      </button>
+    </template>
+    <p v-else class="small note">처음 쓰는 AI라면 그 회사의 가입이나 로그인이 먼저 나올 수 있어요.</p>
 
     <div class="row">
       <button type="button" class="secondary" @click="emit('back')">글 다시 보기</button>
@@ -131,6 +154,9 @@ async function copyOnly() {
   margin-top: 4px;
   color: var(--gray);
   font-size: 17px;
+}
+.finish {
+  margin-top: 24px;
 }
 .note {
   margin-top: 16px;

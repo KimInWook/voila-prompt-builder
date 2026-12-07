@@ -2,9 +2,13 @@
 import { nextTick, ref, watch } from 'vue'
 import type { PromptInput } from '../lib/buildPrompt'
 import { FIELD_LABEL, findSensitive, maskInput, type Field, type Finding } from '../lib/sensitive'
+import { useGuide } from '../lib/guide'
+import HelperSpot from './HelperSpot.vue'
 
 const input = defineModel<PromptInput>({ required: true })
-const emit = defineEmits<{ next: [] }>()
+const emit = defineEmits<{ next: []; practice: [] }>()
+// 연습 한 판 중이면 도우미가 비추는 곳(plan 1장 9~11). 평소에는 guide가 없다
+const { guide, ring } = useGuide()
 
 // 폼에 적은 것이 있으면 돌아왔을 때도 펼쳐 둔다 — 적은 내용이 사라진 것처럼 보이지 않게
 const v = input.value
@@ -103,6 +107,11 @@ function submit() {
   <section>
     <h1>AI에게 어떤 일을 맡기고 싶으세요?</h1>
     <p class="lead">아무렇게나 써도 돼요. 맞춤법도, 순서도 괜찮아요.</p>
+    <button v-if="!guide" type="button" class="secondary practice-start" @click="emit('practice')">
+      처음이세요? 먼저 연습해 보기
+    </button>
+
+    <HelperSpot name="task" />
 
     <label class="sr-only" for="task">하고 싶은 일</label>
     <textarea
@@ -110,6 +119,7 @@ function submit() {
       ref="taskBox"
       v-model="input.task"
       class="task"
+      :class="{ 'tut-ring': ring('task') }"
       rows="4"
       placeholder="예: 다음 주 회의 안내 문자를 보내고 싶어요"
       :aria-invalid="missing"
@@ -130,8 +140,9 @@ function submit() {
       </ul>
     </div>
 
+    <HelperSpot name="more" />
     <details class="more" :open="showMore" @toggle="showMore = ($event.target as HTMLDetailsElement).open">
-      <summary>더 자세히 적기 <span class="optional">(안 적어도 돼요)</span></summary>
+      <summary :class="{ 'tut-ring': ring('more') }">더 자세히 적기 <span class="optional">(안 적어도 돼요)</span></summary>
 
       <div class="fields">
         <div class="field">
@@ -241,12 +252,20 @@ function submit() {
     </div>
 
     <div v-else class="actions">
-      <button type="button" class="primary" @click="submit">AI에게 보낼 글 만들기</button>
+      <HelperSpot name="make" />
+      <button type="button" class="primary" :class="{ 'tut-ring': ring('make') }" @click="submit">
+        AI에게 보낼 글 만들기
+      </button>
     </div>
   </section>
 </template>
 
 <style scoped>
+.practice-start {
+  margin-top: 20px;
+  width: 100%;
+  border-color: var(--ink);
+}
 .task {
   margin-top: 28px;
   font-size: 22px;

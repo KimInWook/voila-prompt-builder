@@ -141,9 +141,37 @@ textarea[aria-invalid='true'] {
   }
 }
 
+/* 연습 한 판: 할 곳 하이라이트 + 나머지 살짝 흐림(.claude/plans/tutorial-practice.md 1장 10).
+   흐림은 비추는 곳으로 가는 길에 있지 않은 요소에만 건다. 누르는 것은 막지 않는다 */
+.tut-ring {
+  position: relative;
+  z-index: 1;
+  border-radius: 14px;
+  box-shadow:
+    0 0 0 4px var(--accent),
+    0 0 0 7px var(--ink);
+  animation: tut-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes tut-pulse {
+  50% {
+    box-shadow:
+      0 0 0 7px var(--accent),
+      0 0 0 10px var(--ink);
+  }
+}
+
+.tut-active *:has(.tut-ring) > *:not(.tut-ring):not(:has(.tut-ring)):not(.helper):not(.tut-keep) {
+  opacity: 0.4;
+  transition: opacity 0.3s;
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     scroll-behavior: auto !important;
     transition: none !important;
+  }
+  .tut-ring {
+    animation: none;
   }
 }

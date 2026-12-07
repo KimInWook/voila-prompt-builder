@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { copyText } from '../lib/clipboard'
+import { useGuide } from '../lib/guide'
+import HelperSpot from './HelperSpot.vue'
 
 const props = defineProps<{ prompt: string }>()
 const emit = defineEmits<{ next: []; back: [] }>()
+const { ring } = useGuide()
 
 const copied = ref<'' | 'ok' | 'fail'>('')
 
@@ -19,10 +22,14 @@ async function copyOnly() {
       이 글을 AI에 붙여 넣으면, AI가 바로 답하지 않고 먼저 몇 가지를 물어봐요. 번호로 답하면 돼요.
     </p>
 
-    <pre class="prompt" tabindex="0" aria-label="AI에게 보낼 글">{{ prompt }}</pre>
+    <HelperSpot name="prompt" />
+    <pre class="prompt" :class="{ 'tut-ring': ring('prompt') }" tabindex="0" aria-label="AI에게 보낼 글">{{ prompt }}</pre>
 
     <div class="actions">
-      <button type="button" class="primary" @click="emit('next')">이 글을 AI에 붙여 넣으러 가기</button>
+      <HelperSpot name="review-next" />
+      <button type="button" class="primary" :class="{ 'tut-ring': ring('review-next') }" @click="emit('next')">
+        이 글을 AI에 붙여 넣으러 가기
+      </button>
       <div class="row">
         <button type="button" class="secondary" @click="emit('back')">고치러 돌아가기</button>
         <button type="button" class="secondary" @click="copyOnly">복사만 하기</button>
